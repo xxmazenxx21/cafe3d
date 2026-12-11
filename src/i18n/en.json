@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "siteName": "Coffee Wizard",
+    "title": "Coffee Wizard — Bean to Cup",
+    "description": "Coffee Wizard, a café in Mansoura: freshly ground beans, espresso, lattes, iced drinks and desserts. See the menu and order on WhatsApp."
+  },
+  "a11y": { "skip": "Skip to content", "home": "Home page" },
+  "nav": {
+    "label": "Main navigation",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "items": {
+      "story": "Story",
+      "drinks": "Drinks",
+      "desserts": "Desserts",
+      "menu": "Menu",
+      "space": "The place",
+      "branches": "Branches"
+    }
+  },
+  "footer": {
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "concept": "Concept site — a showcase of café website ideas"
+  },
+  "whatsapp": {
+    "cta": "Order on WhatsApp",
+    "short": "Order",
+    "ask": "Hi Coffee Wizard, I have a question",
+    "order": "Hi Coffee Wizard, I'd like to order: {item}",
+    "orderAny": "Hi Coffee Wizard, I'd like to place an order"
+  },
+  "boot": {
+    "label": "Starting the site",
+    "loading": "LOADING...",
+    "brewing": "A WIZARD IS BREWING...",
+    "start": "SCROLL TO START"
+  },
+  "hud": { "gfx": "GFX", "hd": "HD", "stage": "STAGE" },
+  "hero": {
+    "eyebrow": "Café · {nameEn}",
+    "title": "Bean to Cup",
+    "sub": "Every cup here starts as a single coffee bean, and ends on your table.",
+    "menu": "See the menu",
+    "beanAlt": "A roasted coffee bean spinning in an old-school pixel world"
+  },
+  "film": {
+    "label": "The coffee journey",
+    "grind": { "title": "We grind the beans fresh", "text": "Beans are ground minutes before brewing, so the aroma reaches you whole." },
+    "espresso": { "title": "A well-pulled espresso shot", "text": "The right pressure, the right time, a golden crema on top." },
+    "milk": { "title": "Silky milk, art on top", "text": "Milk is steamed until it turns silky; the art is poured by the barista's hand." },
+    "cold": { "title": "And when it's hot… iced and chilled", "text": "Iced latte, frappé and everything cold, over ice." },
+    "signature": "Our signatures",
+    "from": "from"
+  },
+  "desserts": {
+    "title": "Choose your dessert",
+    "sub": "Pick one; it arrives next to your coffee.",
+    "choose": "Choose",
+    "selected": "Selected",
+    "layers": "Layers",
+    "coffee": "Coffee inside",
+    "flavours": "Flavours",
+    "yes": "Yes",
+    "no": "No",
+    "order": "Order"
+  },
+  "menu": {
+    "title": "Menu",
+    "sub": "All prices in Egyptian pounds.",
+    "all": "All",
+    "filter": "Pick a category",
+    "order": "Order {size}",
+    "orderOne": "Order",
+    "currency": "EGP"
+  },
+  "space": {
+    "title": "The place",
+    "sub": "A quiet corner, warm light and a table waiting for you.",
+    "photos": {
+      "window": "Wooden tables and brown leather chairs by the window",
+      "lamps": "Small tables under warm hanging lamps",
+      "evening": "Dark chairs and round tables on a wooden floor at night",
+      "corner": "A quiet window corner with a wooden table and a plant",
+      "bar": "A wooden bar under copper pendant lamps"
+    }
+  },
+  "branches": {
+    "title": "Where to find us",
+    "save": "SAVE POINT",
+    "hours": "Opening hours",
+    "daily": "Every day",
+    "map": "Open in Google Maps"
+  },
+  "final": {
+    "title": "Continue?",
+    "sub": "Send us your order on WhatsApp.",
+    "continue": "CONTINUE?"
+  },
+  "achievements": {
+    "label": "Achievement",
+    "espresso": "First espresso shot",
+    "milk": "Latte art",
+    "dessert": "Dessert picked",
+    "menu": "Menu unlocked"
+  },
+  "notFound": { "title": "Page not found", "text": "The page may have moved or no longer exists.", "back": "Back to home" }
+}

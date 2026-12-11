@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Base styles (global). Component styles live in each component.
+   Uses semantic tokens only (see tokens.css).
+   ========================================================================== */
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+/* ---------- Document ---------- */
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  min-height: 100dvh;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-regular);
+  background: var(--color-bg);
+}
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-hero); }
+h2 { font-size: var(--text-3xl); }
+h3 { font-size: var(--text-xl); font-weight: var(--weight-semibold); }
+p  { text-wrap: pretty; }
+.lead { font-size: var(--text-lg); color: var(--color-ink-muted); max-width: 60ch; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
+
+/* Latin snippets inside Arabic (emails, phones, names) */
+bdi { unicode-bidi: isolate; }
+
+/* ---------- Layout helpers ---------- */
+.container { width: var(--container); margin-inline: auto; }
+.section   { padding-block: var(--section-y); }
+.stack > * + * { margin-block-start: var(--space-4); }
+[id] { scroll-margin-block-start: 88px; }
+/* text over footage or the 3D stage stands on this */
+.panel { background: color-mix(in srgb, var(--color-bg) 88%, transparent); border-radius: var(--radius-md); padding: clamp(1.25rem, 1rem + 1.6vw, 2.5rem); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: fixed; inset-inline-start: var(--space-4); top: var(--space-4);
+  z-index: var(--z-preloader); padding: var(--space-3) var(--space-5);
+  background: var(--color-accent); color: var(--color-on-accent);
+  border-radius: var(--radius-pill); font-weight: var(--weight-semibold);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Directional icons (arrows/chevrons) point the reading way. Logos never flip. */
+:dir(rtl) .icon-dir { transform: scaleX(-1); }
+
+/* ---------- Pixel UI ---------- */
+/* the pixel font: Latin only (micro-labels, numbers, prices, HUD) — never on Arabic copy */
+.pixel { font-family: var(--font-pixel); font-size: var(--text-px); line-height: 1.8; letter-spacing: 0; font-weight: 400; }
+/* a frame drawn in "pixels": a --px border with notched corners (four box-shadows, no rounded corners) */
+.px-frame {
+  --frame: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+              calc(-1 * var(--px)) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame);
+  margin: var(--px);
+}
+
+/* ---------- Buttons (pixel border, ≥ 19px bold = WCAG "large text") ---------- */
+.btn {
+  --frame: var(--btn-bg);
+  --btn-bg: var(--color-accent-strong);
+  --btn-ink: var(--color-on-accent);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  min-height: 52px; padding: var(--space-3) var(--space-6);
+  margin: var(--px);
+  font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 1.1875rem; line-height: 1.2;
+  text-decoration: none; white-space: nowrap;
+  background: var(--btn-bg); color: var(--btn-ink);
+  box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+              calc(-1 * var(--px)) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame),
+              0 calc(var(--px) * 2) 0 0 var(--color-accent);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), translate var(--dur-fast) steps(2);
+}
+.btn:hover { --btn-bg: var(--color-accent-hover); }
+.btn:active { translate: 0 var(--px); }
+.btn--accent { --btn-bg: var(--color-accent-strong); --btn-ink: var(--color-on-accent); }
+.btn--dark   { --btn-bg: var(--color-brand); --btn-ink: var(--color-on-brand); }
+.btn--ghost  { --btn-bg: transparent; --btn-ink: var(--color-ink); --frame: var(--color-ink); }
+.btn--ghost:hover { --btn-bg: var(--color-ink); --btn-ink: var(--color-bg); }
+.btn--sm { min-height: 44px; padding: var(--space-2) var(--space-4); font-size: 1.1875rem; }
+.btn svg { width: 1.2em; height: 1.2em; flex: none; fill: currentColor; }
+
+/* a blinking pixel cursor (block) */
+.cursor { display: inline-block; width: 0.6em; height: 1em; background: currentColor; vertical-align: -0.1em; animation: cursor-blink 1s steps(1) infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+.reduce .cursor { animation: none; }
+
+/* ==========================================================================
+   Motion boot (see .claude/skills/site-motion/SKILL.md)
+   Hide ONLY what JavaScript will reveal. The boot script in <head> adds .js,
+   and removes it again at DOMContentLoaded if the motion module never ran
+   (failsafe).
+   ========================================================================== */
+.preloader { display: none; }
+.js:not(.intro-seen) .preloader { display: grid; }
+
+.js [data-reveal],
+.js [data-split],
+.js [data-intro] { visibility: hidden; }
+
+/* ---------- Page transitions: native cross-document View Transitions ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.35s var(--ease-in-out) both vt-out; }
+::view-transition-new(root) { animation: 0.6s var(--ease-out) both vt-in; }
+.site-header { view-transition-name: site-header; }
+@keyframes vt-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes vt-in  { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- data-spotlight (pointer light, desktop) — JS sets --mx / --my ---------- */
+[data-spotlight] { position: relative; isolation: isolate; }
+[data-spotlight]::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+              color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 45%);
+}
+[data-spotlight]:hover::before { opacity: 1; }
+
+/* ---------- WebGL stage (motion/stage): one canvas, moved into the host of the act on screen ---------- */
+.stage-host { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.stage-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s var(--ease-out); }
+.stage-canvas.is-on { opacity: 1; }
+
+/* ---------- Text links with an arrow that leans forward on hover ---------- */
+.link-arrow {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-display); font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.link-arrow svg { flex: none; transition: translate var(--dur-base) var(--ease-out); }
+.link-arrow:hover svg { translate: 6px 0; }
+:dir(rtl) .link-arrow:hover svg { translate: -6px 0; }
+.w-mask { padding-block: 0.3em; margin-block: -0.3em; }   /* SplitText word masks: room for Arabic marks and descenders */

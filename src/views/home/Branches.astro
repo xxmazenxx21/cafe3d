@@ -1,0 +1,64 @@
+---
+/** 9 · Branches — a game "save point": hours per weekday (src/data/branches.ts) and a plain Google Maps link. */
+import { branches, clock, days } from '../../data/branches';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+// one line when every day has the same hours, otherwise the week
+const sameEveryDay = (b: (typeof branches)[number]) =>
+  days.every((d) => b.hours[d.id].open === b.hours.sat.open && b.hours[d.id].close === b.hours.sat.close);
+---
+<section id="branches" class="branches theme-dark" aria-labelledby="branches-title">
+  <div class="container">
+    <h2 id="branches-title">{t.branches.title}</h2>
+    {branches.map((b) => (
+        <article class="save px-frame" aria-labelledby={`branch-${b.id}`}>
+          <svg class="save__crystal" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+            <path d="M6 0h1v1h1v1h1v1h1v1h1v1h1v6h-1v1h-1v1h-1v1h-1v1h-1v1H6v-1H5v-1H4v-1H3v-1H2v-1H1V5h1V4h1V3h1V2h1V1h1Z" class="c1" />
+            <path d="M6 2h1v1h1v1h1v1h1v6h-1v1H8v1H7v1H6V2Z" class="c2" />
+            <path d="M3 5h2v2H3Z" class="c3" />
+          </svg>
+          <div class="save__body">
+            <p class="save__label pixel" lang="en">{t.branches.save}</p>
+            <h3 id={`branch-${b.id}`}>{b.name[lang]}</h3>
+            <p class="save__area">{b.area[lang]}</p>
+            <h4 class="save__hours">{t.branches.hours}</h4>
+            <dl class="hours">
+              {sameEveryDay(b) ? (
+                <div><dt>{t.branches.daily}</dt><dd><bdi class="pixel">{clock(b.hours.sat.open, lang)} – {clock(b.hours.sat.close, lang)}</bdi></dd></div>
+              ) : days.map((d) => (
+                <div><dt>{d.name[lang]}</dt><dd><bdi class="pixel">{clock(b.hours[d.id].open, lang)} – {clock(b.hours[d.id].close, lang)}</bdi></dd></div>
+              ))}
+            </dl>
+            <a class="btn btn--accent" href={b.map} target="_blank" rel="noopener">{t.branches.map}</a>
+          </div>
+        </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .branches { padding-block: var(--section-y); }
+  .branches h2 { margin-block-end: var(--space-6); }
+  .save { --frame: var(--color-accent-ink); display: grid; gap: var(--space-6); padding: var(--space-6); max-width: 760px; }
+  .save__crystal { width: 72px; height: 96px; shape-rendering: crispEdges; animation: save-pulse 1.6s steps(4) infinite alternate; }
+  .save__crystal .c1 { fill: var(--color-accent); }
+  .save__crystal .c2 { fill: var(--color-accent-ink); }
+  .save__crystal .c3 { fill: var(--color-ink); }
+  @keyframes save-pulse { to { translate: 0 -6px; } }
+  :global(.reduce) .save__crystal { animation: none; }
+  .save__body { display: grid; gap: var(--space-3); justify-items: start; }
+  .save__label { color: var(--color-accent-ink); }
+  .save__body h3 { font-size: var(--text-2xl); }
+  .save__area { color: var(--color-ink-muted); }
+  .save__hours { font-size: var(--text-base); margin-block-start: var(--space-3); }
+  .hours { display: grid; gap: var(--space-2); width: 100%; }
+  .hours div { display: flex; justify-content: space-between; gap: var(--space-5); border-block-end: 2px dashed var(--color-line); padding-block: var(--space-2); }
+  .hours dt { color: var(--color-ink-muted); }
+  .hours dd { margin: 0; }
+  .hours .pixel { font-size: 10px; }
+  .save__body .btn { margin-block-start: var(--space-4); }
+  @media (min-width: 720px) { .save { grid-template-columns: auto 1fr; } }
+</style>

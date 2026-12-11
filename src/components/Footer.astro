@@ -1,0 +1,50 @@
+---
+/** Site footer: logo, the navigation and contact links (src/lib/site.ts), copyright. Empty lists are left out. */
+import Logo from './Logo.astro';
+import { SITE_NAME, contact, nav } from '../lib/site';
+import { waLink } from '../lib/whatsapp';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+const social = [
+  { href: contact.whatsapp && waLink({ intent: 'ask', lang }), label: t.footer.whatsapp },
+  { href: contact.instagram, label: t.footer.instagram },
+  { href: contact.tiktok, label: t.footer.tiktok },
+].filter((l) => l.href);
+---
+<footer class="site-footer theme-night">
+  <div class="container site-footer__in">
+    <Logo class="site-footer__mark" label={t.meta.siteName} />
+    {nav.length > 0 && (
+      <nav aria-label={t.nav.label}>
+        <ul role="list">
+          {nav.map((l) => <li><a href={localizePath(l.href, lang)}>{t.nav.items[l.key]}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    {social.length > 0 && (
+      <ul role="list">
+        {social.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}
+      </ul>
+    )}
+    <p class="site-footer__legal"><bdi>© {year} {SITE_NAME}</bdi><span>{t.footer.concept}</span></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: var(--space-7) calc(var(--space-9) + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--color-border); }
+  .site-footer__in { display: grid; gap: var(--space-5); justify-items: start; }
+  .site-footer :global(.site-footer__mark) { width: 72px; }
+  .site-footer ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .site-footer a { color: var(--color-ink); text-decoration: none; font-size: var(--text-sm); display: inline-block; padding-block: var(--space-2); }
+  .site-footer a:hover { color: var(--color-accent-ink); }
+  .site-footer p { color: var(--color-ink-muted); font-size: var(--text-xs); }
+  .site-footer__legal { display: grid; gap: var(--space-1); }
+  @media (min-width: 1024px) {
+    .site-footer { padding-block: var(--space-7); }
+    .site-footer__in { grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-7); padding-inline-end: 72px; }  /* clear of the WhatsApp button */
+  }
+</style>

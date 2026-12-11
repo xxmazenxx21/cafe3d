@@ -1,0 +1,136 @@
+---
+/**
+ * 6 · Desserts — "character select" (scenes/desserts.ts, act bean-to-cup · host desserts). docs §6.
+ * The stage shows the selected dessert photoreal on a turntable, the other one waiting as a 1/8 pixel version.
+ * Stats are objective only (what it is made of). Without JS / css tier: photoreal stills of both + both cards.
+ */
+import WaIcon from '../../components/WaIcon.astro';
+import { dessertStats, menu } from '../../data/menu';
+import { waLink } from '../../lib/whatsapp';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const items = (['cheesecake', 'tiramisu'] as const).map((id) => menu.find((m) => m.model === id)!);
+---
+<section id="desserts" class="desserts theme-night" data-scene="desserts" data-selected="0" aria-labelledby="desserts-title">
+  <div class="desserts__stage">
+    <div class="desserts__stills" aria-hidden="true">
+      {items.map((item, i) => (
+        <figure class="desserts__still" data-still={i}>
+          <img src={`/media/img/dessert-${item.model}.webp`} width="1000" height="1000" alt="" loading="lazy" decoding="async" />
+          <canvas></canvas>
+        </figure>
+      ))}
+    </div>
+    <div class="stage-host" aria-hidden="true"></div>
+    <header class="desserts__head container">
+      <h2 id="desserts-title">{t.desserts.title}</h2>
+      <p>{t.desserts.sub}</p>
+    </header>
+  </div>
+
+  <div class="desserts__cards container">
+    {items.map((item, i) => {
+      const stats = dessertStats[item.model!];
+      const flavours = item.sizes.length;
+      return (
+        <article class:list={['dcard px-frame', { 'is-selected': i === 0 }]} data-card={i} aria-labelledby={`dessert-${item.id}`}>
+          <div class="dcard__top">
+            <p class="dcard__player pixel" aria-hidden="true">P{i + 1}</p>
+            <h3 id={`dessert-${item.id}`}>{item.name[lang]}</h3>
+            <button class="dcard__pick" type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}
+                    aria-describedby={`dessert-${item.id}`}>
+              <span class="dcard__choose">{t.desserts.choose}</span><span class="dcard__chosen">{t.desserts.selected}</span>
+            </button>
+          </div>
+          <p class="dcard__desc">{item.desc[lang]}</p>
+          <dl class="stats">
+            <div class="stat">
+              <dt>{t.desserts.layers}</dt>
+              <dd><span class="bar" aria-hidden="true">{Array.from({ length: 5 }, (_, k) => <i class:list={{ on: k < stats.layers }} />)}</span><bdi class="pixel">{stats.layers}</bdi></dd>
+            </div>
+            <div class="stat">
+              <dt>{t.desserts.coffee}</dt>
+              <dd><span class="bar" aria-hidden="true"><i class:list={{ on: stats.coffee }} /></span>{stats.coffee ? t.desserts.yes : t.desserts.no}</dd>
+            </div>
+            <div class="stat">
+              <dt>{t.desserts.flavours}</dt>
+              <dd><span class="bar" aria-hidden="true">{Array.from({ length: 2 }, (_, k) => <i class:list={{ on: k < flavours }} />)}</span><bdi class="pixel">{flavours}</bdi></dd>
+            </div>
+          </dl>
+          <div class="dcard__buy">
+            {item.sizes.map((size, j) => (
+              <a class="btn btn--accent btn--sm" href={waLink({ intent: 'order', item, size, lang })} target="_blank" rel="noopener"
+                 data-flavour={item.model === 'cheesecake' ? j : undefined}>
+                <WaIcon />
+                <span>{t.desserts.order}{size.label ? ` ${size.label[lang]}` : ''}</span>
+                <bdi class="pixel">{size.price} {t.menu.currency}</bdi>
+              </a>
+            ))}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .desserts { position: relative; padding-block-end: var(--section-y); --frame-on: var(--color-accent-ink); }
+  .desserts__stage { position: relative; height: 68svh; min-height: 420px; overflow: hidden; }
+  .desserts__stills { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .desserts__still { position: relative; margin: 0; }
+  .desserts__still img, .desserts__still canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .desserts__still canvas { display: none; }
+  :global([dir='rtl']) .desserts__still img, :global([dir='rtl']) .desserts__still canvas { transform: scaleX(-1); }   /* shot in LTR; the RTL world is its mirror */
+  :global([data-tier='css']) .desserts:global(.is-live) .desserts__stills { grid-template-columns: 1fr; }
+  :global([data-tier='css']) .desserts:global(.is-live) .desserts__still { grid-area: 1 / 1; }
+  :global([data-tier='css']) .desserts:global(.is-live) .desserts__still img { visibility: hidden; }
+  :global([data-tier='css']) .desserts:global(.is-live) .desserts__still canvas { display: block; }
+  /* css tier: the waiting one is small at the end side, the selected one fills the stage */
+  :global([data-tier='css']) .desserts:global(.is-live) .desserts__still { transition: transform 0.6s steps(6); }
+  :global([data-tier='css']) .desserts:global(.is-live)[data-selected='0'] [data-still='1'],
+  :global([data-tier='css']) .desserts:global(.is-live)[data-selected='1'] [data-still='0'] { transform: translate(calc(32% * var(--dir, 1)), -26%) scale(0.36); z-index: 0; }
+  :global([dir='rtl']) .desserts { --dir: -1; }
+  .stage-host { z-index: 1; }
+  .desserts__stills:has(+ :global(.stage-host.is-drawing)) { visibility: hidden; }
+
+  .desserts__head {
+    position: relative; z-index: 2; padding-block: 96px var(--space-5); display: grid; gap: var(--space-2);
+  }
+  .desserts__head::before {
+    content: ''; position: absolute; inset: 0 -50vw; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 88%, transparent) 30%, transparent);
+  }
+  .desserts__head p { color: var(--color-ink-muted); }
+
+  .desserts__cards { display: grid; gap: var(--space-6); margin-block-start: var(--space-4); }
+  .dcard { --frame: var(--color-line); display: grid; gap: var(--space-4); padding: var(--space-5); align-content: start; transition: box-shadow var(--dur-fast) steps(2); }
+  .dcard.is-selected { --frame: var(--color-accent-ink); }
+  .dcard__top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .dcard__top h3 { font-size: var(--text-xl); margin-inline-end: auto; }
+  .dcard__player { color: var(--color-accent-ink); }
+  .dcard__pick {
+    display: none; min-height: 44px; padding-inline: var(--space-4); font-weight: var(--weight-bold);
+    color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  .desserts:global(.is-live) .dcard__pick { display: inline-flex; align-items: center; }
+  .dcard__pick[aria-pressed='true'] { background: var(--color-accent-strong); color: var(--color-on-accent); box-shadow: none; }
+  .dcard__pick[aria-pressed='true'] .dcard__choose, .dcard__pick[aria-pressed='false'] .dcard__chosen { display: none; }
+  .dcard__desc { color: var(--color-ink-muted); }
+
+  .stats { display: grid; gap: var(--space-2); }
+  .stat { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); font-size: var(--text-sm); }
+  .stat dt { color: var(--color-ink-muted); }
+  .stat dd { margin: 0; display: inline-flex; align-items: center; gap: var(--space-3); }
+  .bar { display: inline-flex; gap: 3px; }
+  .bar i { width: 14px; height: 12px; background: var(--color-line); }
+  .bar i.on { background: var(--color-accent); }
+  .dcard__buy { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .dcard__buy .btn { gap: var(--space-2); }
+
+  @media (min-width: 720px) { .desserts__cards { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .desserts__stage { height: 76lvh; } }
+  :global(.poster) .desserts__head { visibility: hidden; }
+</style>

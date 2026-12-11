@@ -1,0 +1,149 @@
+---
+/**
+ * 2–5 · The film (scenes/film.ts): four drink chapters on ONE sticky 2D canvas, pixel dissolves between them.
+ * docs/bean-to-cup-treatment.md §2–5. Each chapter is its own <section> (anchor + label); its key still is the no-JS /
+ * reduced-motion picture. Frames: public/media/seq/<name>/ (npm run seq).
+ */
+import WaIcon from '../../components/WaIcon.astro';
+import { menu } from '../../data/menu';
+import { waLink } from '../../lib/whatsapp';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+type Manifest = Record<'d' | 'm', { w: number; h: number; n: number }>;
+const manifests = import.meta.glob<Manifest>('/public/media/seq/*/manifest.json', { eager: true, import: 'default' });
+const still = (name: string, set: 'd' | 'm', at: number) => {
+  const m = manifests[`/public/media/seq/${name}/manifest.json`][set];
+  return { src: `/media/seq/${name}/${set}/${String(Math.round(at * (m.n - 1)) + 1).padStart(4, '0')}.webp`, w: m.w, h: m.h };
+};
+// id · sequence · key-still position · focal point (x) of the subject
+const chapters = [
+  { id: 'grind', seq: 'grind', at: 0.55, focus: 0.5, copy: t.film.grind },
+  { id: 'drinks', seq: 'espresso', at: 0.85, focus: 0.56, copy: t.film.espresso, cards: true },
+  { id: 'milk', seq: 'milk', at: 0.92, focus: 0.55, copy: t.film.milk },
+  { id: 'cold', seq: 'cold', at: 0.7, focus: 0.5, copy: t.film.cold },
+] as const;
+const signature = menu.filter((m) => m.tags.includes('signature') && m.category !== 'desserts');
+const from = (prices: number[]) => Math.min(...prices);
+---
+<div class="film theme-night" data-scene="film" aria-label={t.film.label} role="region">
+  <div class="film__view" aria-hidden="true">
+    <canvas class="film__canvas"></canvas>
+    <p class="film__hud pixel">{t.hud.stage} <span data-stage>1</span>/{chapters.length}</p>
+  </div>
+  {chapters.map((c, i) => {
+    const d = still(c.seq, 'd', c.at), m = still(c.seq, 'm', c.at);
+    return (
+      <section class="chapter" id={c.id} data-seq={c.seq} data-focus={c.focus} aria-labelledby={`${c.id}-title`}>
+        <picture class="chapter__still">
+          <source media="(max-width: 1023px)" srcset={m.src} width={m.w} height={m.h} />
+          <img src={d.src} width={d.w} height={d.h} alt="" loading="lazy" decoding="async" />
+        </picture>
+        <div class="chapter__copy">
+          <div class="chapter__in container">
+            <div class="panel chapter__panel">
+              <p class="chapter__num pixel" aria-hidden="true">{String(i + 1).padStart(2, '0')}/{String(chapters.length).padStart(2, '0')}</p>
+              <h2 id={`${c.id}-title`}>{c.copy.title}</h2>
+              <p>{c.copy.text}</p>
+            </div>
+            {'cards' in c && (
+              <div class="sig">
+                <h3 class="sig__title">{t.film.signature}</h3>
+                <ul class="sig__list" role="list">
+                  {signature.map((item) => (
+                    <li class="sig__card px-frame">
+                      <p class="sig__name">{item.name[lang]}</p>
+                      <p class="sig__price"><span>{t.film.from}</span> <bdi class="pixel">{from(item.sizes.map((s) => s.price))} {t.menu.currency}</bdi></p>
+                      <a class="sig__buy" href={waLink({ intent: 'order', item, size: item.sizes[0], lang })} target="_blank" rel="noopener"
+                         aria-label={`${t.whatsapp.short}: ${item.name[lang]}`}><WaIcon />{t.whatsapp.short}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</div>
+
+<style>
+  .film { position: relative; z-index: 2; --film-flat: var(--color-bg);   /* night: the colour the desserts start on */ background: var(--color-bg); }
+  .film__view { display: none; }
+
+  /* ---------- plain flow (no JS · OS reduced motion): key still + copy per chapter ---------- */
+  .chapter { position: relative; display: grid; min-height: 100svh; align-items: end; overflow: hidden; }
+  .chapter__still, .chapter__still img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .chapter__still img { object-fit: cover; }
+  .chapter__copy { position: relative; padding-block: var(--space-9) var(--space-8); }
+  :global(.reduce) .chapter__still { opacity: 0; transition: opacity 0.8s var(--ease-out); }
+  :global(.reduce) .chapter:global(.is-in) .chapter__still { opacity: 1; }
+  .chapter__copy::before {     /* the scrim: AA on the brightest frame */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 92%, transparent) 0%, color-mix(in srgb, var(--color-bg) 55%, transparent) 55%, transparent 100%);
+  }
+  .chapter__in { position: relative; display: grid; gap: var(--space-6); align-items: end; }
+  .chapter__panel { max-width: 34rem; display: grid; gap: var(--space-3); }
+  .chapter__panel h2 { font-size: var(--text-2xl); }
+  .chapter__panel p:last-child { color: var(--color-ink-muted); }
+  .chapter__num { color: var(--color-accent-ink); }
+
+  .sig { display: grid; gap: var(--space-3); }
+  .sig__title { font-size: var(--text-base); color: var(--color-ink-muted); font-weight: var(--weight-medium); }
+  .sig__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--space-3) + var(--px)); }
+  .sig__card { display: grid; gap: var(--space-1); padding: var(--space-3); align-content: start; background: color-mix(in srgb, var(--color-bg) 70%, transparent); }
+  .sig__name { font-weight: var(--weight-bold); line-height: 1.3; font-size: var(--text-sm); }
+  .sig__price { color: var(--color-ink-muted); font-size: var(--text-xs); }
+  .sig__price .pixel { color: var(--color-ink); }
+  .sig__buy {
+    justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
+    color: var(--color-accent-ink); font-weight: var(--weight-bold); text-decoration: none;
+  }
+  .sig__buy:hover { text-decoration: underline; }
+  .sig__buy :global(svg) { width: 1.1em; height: 1.1em; fill: currentColor; }
+
+  /* ---------- the film (JS, motion): one sticky canvas; it overlaps the hero's last 150 lvh ---------- */
+  :global(.js:not(.reduce)) .film { margin-block-start: -150lvh; background: none; }
+  :global(.js:not(.reduce)) .film__view {
+    display: block; position: sticky; top: 0; height: 100lvh; overflow: hidden; pointer-events: none;
+  }
+  /* the chapters scroll over the stuck view (a negative margin on the view itself would let it overhang the film) */
+  :global(.js:not(.reduce)) .film__view + .chapter { margin-block-start: -100lvh; }
+  :global(.js:not(.reduce)) .film__canvas { display: block; width: 100%; height: 100%; }
+  :global(.js:not(.reduce)) .chapter { display: block; min-height: 0; height: 240lvh; overflow: visible; }
+  :global(.js:not(.reduce)) .chapter:last-of-type { height: 340lvh; }
+  :global(.js:not(.reduce)) .chapter__still { display: none; }
+  :global(.js:not(.reduce)) .chapter__copy {
+    position: sticky; top: 0; height: 100lvh; display: grid; align-items: end; opacity: 0;
+    padding-block: 96px calc(var(--space-7) + 64px + 100lvh - 100svh);   /* + room for the floating WhatsApp button */
+    pointer-events: none;
+  }
+  :global(.js:not(.reduce)) .chapter__copy:global(.is-active) { pointer-events: auto; }
+  .film__hud {
+    position: absolute; inset-block-start: 96px; inset-inline-end: clamp(1rem, 4vw, 2.5rem);
+    color: var(--color-accent-ink); opacity: 0; transition: opacity 0.2s steps(2);
+    padding: var(--space-2) var(--space-3); background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  }
+  .film__view:global(.is-on) .film__hud { opacity: 1; }
+  .film__hud span { color: var(--color-ink); }
+
+  @media (min-width: 1024px) {
+    .sig__card { padding: var(--space-4); gap: var(--space-2); }
+    .sig__name { font-size: var(--text-base); }
+    .chapter__in { grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); }
+    .sig { justify-self: end; width: min(100%, 520px); }
+    .chapter__copy::before {
+      background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 50%, transparent 70%),
+                  linear-gradient(to top, color-mix(in srgb, var(--color-bg) 70%, transparent), transparent 45%);
+    }
+    :global([dir='rtl']) .chapter__copy::before {
+      background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 50%, transparent 70%),
+                  linear-gradient(to top, color-mix(in srgb, var(--color-bg) 70%, transparent), transparent 45%);
+    }
+    :global(.js:not(.reduce)) .chapter__copy { padding-block: 96px var(--space-8); }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/** 8 · Space — the café's photos (stock interiors, Pexels: docs/media-credits.md). Each reveals mosaic → sharp (scenes/mosaic.ts). */
+import { Image } from 'astro:assets';
+import windowImg from '../../assets/media/space-window.jpg';
+import lampsImg from '../../assets/media/space-lamps.jpg';
+import eveningImg from '../../assets/media/space-evening.jpg';
+import cornerImg from '../../assets/media/space-corner.jpg';
+import barImg from '../../assets/media/space-bar.jpg';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const photos = [
+  { src: windowImg, alt: t.space.photos.window, area: 'w' },
+  { src: lampsImg, alt: t.space.photos.lamps, area: 'l' },
+  { src: barImg, alt: t.space.photos.bar, area: 'b' },
+  { src: eveningImg, alt: t.space.photos.evening, area: 'e' },
+  { src: cornerImg, alt: t.space.photos.corner, area: 'c' },
+];
+---
+<section id="space" class="space theme-light" data-scene="mosaic" aria-labelledby="space-title">
+  <div class="container">
+    <header class="space__head">
+      <h2 id="space-title">{t.space.title}</h2>
+      <p>{t.space.sub}</p>
+    </header>
+    <div class="space__grid">
+      {photos.map((p) => (
+        <figure class={`photo photo--${p.area}`}>
+          <div class="photo__frame px-frame">
+            <Image src={p.src} alt={p.alt} widths={[400, 720, 1100]} quality={70}
+                   sizes={p.area === 'w' ? '(min-width: 1024px) 46vw, 92vw' : '(min-width: 1024px) 23vw, 46vw'} loading="lazy" decoding="async" />
+          </div>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .space { padding-block: var(--section-y); background: var(--color-bg-alt); }
+  .space__head { display: grid; gap: var(--space-2); margin-block-end: var(--space-6); }
+  .space__head p { color: var(--color-ink-muted); }
+  /* a mosaic: the big window, two tall ones beside it, two wide ones under (phones: the same, two columns) */
+  .space__grid {
+    display: grid; gap: calc(var(--space-4) + var(--px) * 2); grid-template-columns: 1fr 1fr;
+    grid-template-areas: 'w w' 'l b' 'e c';
+  }
+  .photo { margin: 0; min-width: 0; }
+  .photo--w { grid-area: w; } .photo--l { grid-area: l; } .photo--b { grid-area: b; } .photo--e { grid-area: e; } .photo--c { grid-area: c; }
+  .photo__frame { --frame: var(--color-ink); position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+  .photo--w .photo__frame { aspect-ratio: 16 / 10; }
+  .photo--l .photo__frame, .photo--b .photo__frame { aspect-ratio: 3 / 4; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .photo :global(.photo__mosaic) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 1024px) {
+    .space__grid {
+      grid-template-columns: 2fr 2fr 1.3fr 1.3fr;
+      grid-template-rows: repeat(2, clamp(180px, 17vw, 280px)) clamp(240px, 22vw, 340px);
+      grid-template-areas: 'w w l b' 'w w l b' 'e e c c';
+    }
+    .space__grid .photo__frame { aspect-ratio: auto; height: 100%; }
+  }
+</style>

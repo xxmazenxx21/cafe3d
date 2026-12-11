@@ -1,0 +1,39 @@
+---
+/**
+ * The client logo (src/assets/logo/cafe-logo.svg: three compound paths with the ids dark · mid · light), inlined so CSS
+ * can colour it and GSAP can animate its parts. The compound paths are split here into parts with classes:
+ *   .logo-ring (the two thin arcs) · .logo-cup (cup, saucer, handle, beans — one even-odd path: it has holes) ·
+ *   .logo-light (highlight) · .logo-surface (coffee) · .logo-steam (two ribbons) · .logo-spark (two sparkles)
+ * Colours: --logo-dark / --logo-mid / --logo-light (tokens.css; on dark themes the "dark" layer turns cream).
+ * Logos never flip in RTL.
+ */
+import raw from '../assets/logo/cafe-logo.svg?raw';
+import { SITE_NAME } from '../lib/site';
+
+interface Props {
+  decorative?: boolean;   // true when a text label is next to it (hides it from screen readers)
+  label?: string;
+  class?: string;
+}
+const { decorative = false, label = SITE_NAME, class: className } = Astro.props;
+
+const viewBox = raw.match(/viewBox="([^"]+)"/)![1];
+const layer = (id: string) => raw.match(new RegExp(`<path id="${id}"[^>]*\\sd="([^"]+)"`))![1].split(/(?=M)/).map((s) => s.trim());
+const dark = layer('dark'), mid = layer('mid'), light = layer('light');
+const a11y = decorative ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${label}"`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${a11y}>`
+  + `<g class="logo-ring" fill="var(--logo-dark)"><path d="${dark[0]}"/><path d="${dark[1]}"/></g>`
+  + `<path class="logo-cup" fill="var(--logo-dark)" fill-rule="evenodd" d="${dark.slice(2).join('')}"/>`
+  + `<path class="logo-light" fill="var(--logo-light)" d="${light.join('')}"/>`
+  + `<path class="logo-surface" fill="var(--logo-mid)" fill-rule="evenodd" d="${mid[0]}"/>`
+  + `<path class="logo-steam logo-steam--1" fill="var(--logo-mid)" fill-rule="evenodd" d="${mid[1]}"/>`
+  + `<path class="logo-steam logo-steam--2" fill="var(--logo-mid)" fill-rule="evenodd" d="${mid[2]}"/>`
+  + `<path class="logo-spark" fill="var(--logo-mid)" d="${mid[3]}"/><path class="logo-spark" fill="var(--logo-mid)" d="${mid[4]}"/>`
+  + '</svg>';
+---
+<span class:list={['logo', className]} set:html={svg} />
+
+<style>
+  .logo { display: inline-block; line-height: 0; }
+  .logo :global(svg) { width: 100%; height: auto; overflow: visible; }
+</style>

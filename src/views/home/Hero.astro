@@ -1,0 +1,93 @@
+---
+/**
+ * 1 · Hero — pixel → real (scenes/hero.ts, act bean-to-cup · host hero). docs/bean-to-cup-treatment.md §1.
+ * The poster is the act at p = 0 rendered at 1/8 (shown pixelated): what the stage draws first, so the hand-off is
+ * invisible; it is also the no-JS picture. css tier: the photoreal still, pixelated by the scene.
+ */
+import WaIcon from '../../components/WaIcon.astro';
+import { waLink } from '../../lib/whatsapp';
+import { localizePath, useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section id="story" class="hero theme-night" data-scene="hero" aria-labelledby="hero-title">
+  <div class="hero__view">
+    <picture class="hero__poster">
+      <source media="(max-aspect-ratio: 9/10)" srcset="/media/img/hero-pixel-m.png" width="73" height="158" />
+      <img src="/media/img/hero-pixel.png" width="270" height="168" alt={t.hero.beanAlt} fetchpriority="high" decoding="async" />
+    </picture>
+    <canvas class="hero__fallback" data-src="/media/img/hero-real.webp" data-src-m="/media/img/hero-real-m.webp" aria-hidden="true"></canvas>
+    <div class="stage-host" aria-hidden="true"></div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="hero__copy container">
+      <p class="hero__eyebrow">{t.hero.eyebrow}</p>
+      <h1 id="hero-title">{t.hero.title}</h1>
+      <p class="lead">{t.hero.sub}</p>
+      <div class="hero__ctas">
+        <a class="btn btn--accent" href={waLink({ intent: 'order', lang })} target="_blank" rel="noopener"><WaIcon />{t.whatsapp.cta}</a>
+        <a class="btn btn--ghost" href={localizePath('/#menu', lang)}>{t.hero.menu}</a>
+      </div>
+    </div>
+    <p class="hero__hud pixel" aria-hidden="true">{t.hud.gfx} <span data-gfx data-hd={t.hud.hd}>1/8</span></p>
+    <p class:list={['hero__start', { pixel: lang === 'en' }]} aria-hidden="true">{t.boot.start}<span class="cursor"></span></p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; z-index: 0; }
+  .hero__view { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--color-bg); }
+  :global(.js:not(.reduce)) .hero { height: 300lvh; }
+  :global(.js:not(.reduce)) .hero__view { position: sticky; top: 0; height: 100lvh; }
+
+  .hero__poster, .hero__poster img, .hero__fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__poster img { object-fit: cover; image-rendering: pixelated; }
+  .hero__fallback { display: none; }
+  /* the stills are shot in LTR; the RTL world is its exact mirror (a render: no text in it) */
+  :global([dir='rtl']) .hero__poster img, :global([dir='rtl']) .hero__fallback { transform: scaleX(-1); }
+  .hero:global(.has-fallback) .hero__fallback { display: block; }
+  :global([data-tier='css']) .hero__poster { display: none; }
+  .hero__view:has(:global(.stage-host.is-drawing)) .hero__poster { visibility: hidden; }
+
+  /* text always stands on this: the start side on wide screens, the bottom on tall ones (AA on the brightest frame) */
+  .hero__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 96%, transparent) 0%, color-mix(in srgb, var(--color-bg) 82%, transparent) 38%, transparent 64%);
+  }
+  .hero__copy {
+    position: relative; z-index: 1;
+    display: grid; justify-items: start; gap: var(--space-4);
+    padding-block: 96px calc(var(--space-9) + 100lvh - 100svh);
+  }
+  .hero__eyebrow { font-size: var(--text-sm); color: var(--color-accent-ink); font-weight: var(--weight-medium); }
+  .hero h1 { font-size: var(--text-hero); line-height: 1.12; max-width: 12ch; }
+  .hero .lead { color: var(--color-ink-muted); max-width: 34ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin-block-start: var(--space-3); }
+
+  .hero__hud {
+    position: absolute; z-index: 1; inset-block-start: 96px; inset-inline-end: clamp(1rem, 4vw, 2.5rem);
+    color: var(--color-accent-ink); font-size: var(--text-px);
+  }
+  .hero__hud [data-gfx] { color: var(--color-ink); }
+  .hero__start {
+    display: none; position: absolute; z-index: 1; inset-inline: 0; bottom: calc(var(--space-5) + 100lvh - 100svh);
+    text-align: center; font-size: var(--text-sm); color: var(--color-ink-muted);
+  }
+  .hero__start.pixel { font-size: var(--text-px); }
+  .hero__start .cursor { margin-inline-start: 0.4em; }
+  :global(.js:not(.reduce)) .hero__start { display: block; }
+  :global(.poster) .hero__copy, :global(.poster) .hero__hud, :global(.poster) .hero__start, :global(.poster) .hero__scrim { visibility: hidden; }
+
+  @media (min-width: 1024px) {
+    .hero__scrim {
+      background: linear-gradient(to right, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 36%, transparent 60%);
+    }
+    :global([dir='rtl']) .hero__scrim {
+      background: linear-gradient(to left, color-mix(in srgb, var(--color-bg) 94%, transparent) 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 36%, transparent 60%);
+    }
+    .hero__view { align-items: center; }
+    .hero__copy { padding-block: 96px var(--space-8); }
+    .hero__start { bottom: var(--space-6); }
+  }
+</style>

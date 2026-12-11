@@ -1,0 +1,65 @@
+---
+/**
+ * 10 · Final CTA — «تكمل؟» over the steaming cup (scenes/finale.ts: a sequence on a sticky 2D canvas that dissolves in
+ * from the espresso colour of the section before). No JS / reduced motion: the key still.
+ */
+import WaIcon from '../../components/WaIcon.astro';
+import { waLink } from '../../lib/whatsapp';
+import { useTranslations, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+type Manifest = Record<'d' | 'm', { w: number; h: number; n: number }>;
+const m = (await import('../../../public/media/seq/steam/manifest.json')).default as Manifest;
+const frame = (set: 'd' | 'm') => `/media/seq/steam/${set}/${String(Math.round(0.5 * (m[set].n - 1)) + 1).padStart(4, '0')}.webp`;
+---
+<section id="order" class="final theme-night" data-scene="finale" data-seq="steam" aria-labelledby="final-title">
+  <div class="final__view">
+    <picture class="final__still">
+      <source media="(max-width: 1023px)" srcset={frame('m')} width={m.m.w} height={m.m.h} />
+      <img src={frame('d')} width={m.d.w} height={m.d.h} alt="" loading="lazy" decoding="async" />
+    </picture>
+    <canvas class="final__canvas" aria-hidden="true"></canvas>
+    <div class="final__scrim" aria-hidden="true"></div>
+    <div class="final__copy container">
+      <p class="final__label pixel" aria-hidden="true"><bdi lang="en">{t.final.continue}</bdi></p>
+      <h2 id="final-title">{t.final.title}</h2>
+      <p class="final__sub">{t.final.sub}</p>
+      <p class="final__cta">
+        <span class="final__arrow" aria-hidden="true"></span>
+        <a class="btn btn--accent" href={waLink({ intent: 'order', lang })} target="_blank" rel="noopener"><WaIcon />{t.whatsapp.cta}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final { position: relative; --final-from: var(--color-bg-alt);   /* the espresso colour of the section before */ }
+  .final__view { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--color-bg); }
+  :global(.js:not(.reduce)) .final { height: 200lvh; }
+  :global(.js:not(.reduce)) .final__view { position: sticky; top: 0; height: 100lvh; }
+  .final__still, .final__still img, .final__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .final__still img { object-fit: cover; }
+  .final__canvas { display: none; }
+  .final:global(.is-scrub) .final__canvas { display: block; }
+  .final:global(.is-scrub) .final__still { display: none; }
+  .final__scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-bg) 95%, transparent) 0%, color-mix(in srgb, var(--color-bg) 72%, transparent) 42%, transparent 70%);
+  }
+  .final__copy { position: relative; display: grid; justify-items: start; gap: var(--space-3); padding-block: var(--space-9) calc(var(--space-8) + 100lvh - 100svh); }
+  :global(.reduce) .final__copy, :global(html:not(.js)) .final__copy { padding-block-end: var(--space-8); }
+  .final__label { color: var(--color-accent-ink); }
+  .final h2 { font-size: var(--text-hero); line-height: 1.1; }
+  .final__sub { color: var(--color-ink-muted); font-size: var(--text-lg); }
+  .final__cta { display: flex; align-items: center; gap: var(--space-3); margin-block-start: var(--space-4); }
+  /* the pixel cursor of a game menu, pointing at the choice */
+  .final__arrow {
+    width: 16px; height: 20px; background: var(--color-ink);
+    clip-path: polygon(0 0, 25% 0, 25% 10%, 50% 10%, 50% 25%, 75% 25%, 75% 40%, 100% 40%, 100% 60%, 75% 60%, 75% 75%, 50% 75%, 50% 90%, 25% 90%, 25% 100%, 0 100%);
+    animation: cursor-blink 0.9s steps(1) infinite;
+  }
+  :global([dir='rtl']) .final__arrow { transform: scaleX(-1); }
+  :global(.reduce) .final__arrow { animation: none; }
+</style>

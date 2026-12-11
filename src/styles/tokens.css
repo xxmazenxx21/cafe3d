@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Coffee Wizard — Design Tokens
+   LAYER 1 = the brand palette (raw). LAYER 2 = semantic tokens: components use ONLY these.
+   Contrast (WCAG 2.x) of every text pair is noted next to the token that uses it.
+   ========================================================================== */
+
+/* ---------- LAYER 1 · PRIMITIVES ---------- */
+:root {
+  --cream:      #FFF5E1;   /* page */
+  --cream-2:    #F3E3CA;   /* raised light surfaces */
+  --espresso:   #482210;   /* text, dark sections (logo "dark") */
+  --espresso-m: #6D4C3A;   /* muted text on cream (espresso 80 % over cream) */
+  --deep:       #1A0D07;   /* night sections */
+  --deep-2:     #2B160C;   /* raised night surfaces */
+  --latte:      #C39A70;   /* logo "light" */
+  --caramel:    #A06738;   /* THE accent (logo "mid") — large text / UI only on cream (4.32:1) */
+  --parchment:  #D1C7B5;   /* muted text on night / espresso */
+  --red-400:    #FF8A7A;   /* form errors (dark) */
+  --red-700:    #A3271B;   /* form errors (light) */
+}
+
+/* ---------- LAYER 2 · SEMANTIC TOKENS (use these in components) ---------- */
+/* default = light (cream page) */
+:root, .theme-light {
+  --color-bg:        var(--cream);
+  --color-bg-alt:    var(--cream-2);
+  --color-surface:   var(--cream-2);
+  --color-raised:    var(--cream);
+  --color-ink:       var(--espresso);     /* 12.83:1 on cream · 11.01:1 on cream-2 */
+  --color-ink-muted: var(--espresso-m);   /* 7.07:1 on cream · 6.07:1 on cream-2 */
+  --color-border:    var(--espresso);
+  --color-line:      color-mix(in srgb, var(--espresso) 18%, transparent);
+
+  --color-brand:     var(--espresso);     /* solid button: cream on espresso 12.83:1 */
+  --color-on-brand:  var(--cream);
+  --color-accent:    var(--caramel);      /* borders, bars, pixel shadows, large display text (4.32:1) */
+  --color-accent-strong: var(--espresso); /* primary button background on light */
+  --color-on-accent: var(--cream);        /* 12.83:1 */
+  --color-accent-ink: var(--espresso);    /* accent-coloured small text on light falls back to ink (caramel fails 4.5) */
+  --color-accent-hover: var(--caramel);   /* cream on caramel 4.32:1 — buttons are ≥ 19px bold = large text */
+  --color-link:      var(--espresso);
+  --color-focus:     var(--caramel);
+
+  --color-success:   var(--espresso);
+  --color-error:     var(--red-700);
+  --color-warning:   var(--caramel);
+
+  /* Logo layers (ids in src/assets/logo/cafe-logo.svg) */
+  --logo-dark:  var(--espresso);
+  --logo-mid:   var(--caramel);
+  --logo-light: var(--latte);
+  color-scheme: light;
+}
+
+/* espresso sections and night sections share the dark set; .theme-night only changes the background */
+.theme-dark, .theme-night {
+  --color-bg:        var(--espresso);
+  --color-bg-alt:    var(--deep);
+  --color-surface:   var(--deep-2);
+  --color-raised:    var(--deep-2);
+  --color-ink:       var(--cream);        /* 12.83:1 on espresso · 17.56:1 on deep · 15.9:1 on deep-2 */
+  --color-ink-muted: var(--parchment);    /* 8.3:1 on espresso · 11.36:1 on deep */
+  --color-border:    var(--latte);
+  --color-line:      color-mix(in srgb, var(--cream) 16%, transparent);
+
+  --color-brand:     var(--cream);
+  --color-on-brand:  var(--espresso);
+  --color-accent:    var(--caramel);
+  --color-accent-strong: var(--latte);    /* primary button on dark: deep on latte 7.4:1 */
+  --color-on-accent: var(--deep);
+  --color-accent-ink: var(--latte);       /* 7.4:1 on deep · 5.41:1 on espresso */
+  --color-accent-hover: var(--cream);
+  --color-link:      var(--cream);
+  --color-focus:     var(--latte);
+  --color-success:   var(--latte);
+  --color-error:     var(--red-400);
+
+  --logo-dark:  var(--cream);
+  --logo-mid:   var(--caramel);
+  --logo-light: var(--latte);
+  color-scheme: dark;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+.theme-night { --color-bg: var(--deep); --color-bg-alt: var(--espresso); }
+.theme-light { background-color: var(--color-bg); color: var(--color-ink); }
+
+/* ---------- 3D MATERIALS (read by the stage acts through token(); never shown as text colours) ---------- */
+:root {
+  --food-bean:     #3B1F0F;   /* roasted bean */
+  --food-groove:   #1F0E06;
+  --food-crust:    #9A6A3C;   /* biscuit base */
+  --food-cream:    #F4E7CF;   /* cheesecake filling, mascarpone */
+  --food-berry:    #B3243A;   /* strawberry sauce */
+  --food-lotus:    #B9773A;   /* lotus caramel sauce */
+  --food-sponge:   #8A5530;   /* espresso-soaked ladyfingers */
+  --food-cocoa:    #3A1D0E;
+  --food-plate:    #E6DACA;   /* stoneware */
+  --color-3d-bean:   var(--food-bean);
+  --color-3d-groove: var(--food-groove);
+  --color-3d-crust:  var(--food-crust);
+  --color-3d-cream:  var(--food-cream);
+  --color-3d-berry:  var(--food-berry);
+  --color-3d-lotus:  var(--food-lotus);
+  --color-3d-sponge: var(--food-sponge);
+  --color-3d-cocoa:  var(--food-cocoa);
+  --color-3d-plate:  var(--food-plate);
+  --color-3d-deep:   var(--deep);
+  --color-3d-wood:   var(--deep-2);
+  --color-3d-espresso: var(--espresso);
+  --color-3d-caramel: var(--caramel);
+  --color-3d-latte:  var(--latte);
+  --color-3d-cream-page: var(--cream);
+}
+
+/* ---------- TYPOGRAPHY ---------- */
+:root {
+  /* Readex Pro (variable, Arabic + Latin): every word of copy. Press Start 2P (Latin only): micro-labels, numbers,
+     prices, the HUD and the boot text — never Arabic. Both self-hosted via @fontsource (src/styles/fonts.css). */
+  --font-display: "Readex Pro Variable", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-body:    "Readex Pro Variable", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-pixel:   "Press Start 2P", "Readex Pro Variable", ui-monospace, monospace;   /* Arabic letters (ص / م) fall back to Readex */
+
+  /* Fluid scale (min @360px → max @1440px) */
+  --text-px:   0.625rem;   /* pixel font: 10px — the font is built on an 8px grid, keep it at 8 / 10 / 12 / 16 / 24 */
+  --text-xs:   clamp(0.78rem, 0.76rem + 0.10vw, 0.84rem);
+  --text-sm:   clamp(0.88rem, 0.85rem + 0.15vw, 0.95rem);
+  --text-base: clamp(1.00rem, 0.96rem + 0.20vw, 1.10rem);
+  --text-lg:   clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+  --text-xl:   clamp(1.40rem, 1.25rem + 0.70vw, 1.85rem);
+  --text-2xl:  clamp(1.80rem, 1.50rem + 1.40vw, 2.75rem);
+  --text-3xl:  clamp(2.10rem, 1.35rem + 3.30vw, 4.40rem);
+  --text-hero: min(clamp(2.9rem, 1.40rem + 6.60vw, 8.2rem), 15vh);
+
+  --leading-tight: 1.25;   /* Arabic needs more line-height than Latin */
+  --leading-body:  1.75;
+  --weight-regular:  400;
+  --weight-medium:   600;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+}
+
+/* ---------- SPACE · RADIUS · SHADOW · PIXELS · LAYERS ---------- */
+:root {
+  --space-1: 0.25rem;  --space-2: 0.5rem;  --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.5rem;   --space-6: 2rem;    --space-7: 3rem;    --space-8: 4rem;
+  --space-9: 6rem;     --space-10: 8rem;
+  --section-y: clamp(4rem, 3rem + 5vw, 9rem);
+  --container: min(1240px, 100% - 2 * clamp(1rem, 4vw, 2.5rem));
+
+  --radius-sm: 0;  --radius-md: 0;  --radius-lg: 0;  --radius-pill: 999px;   /* pixel world: square corners */
+  --px: 4px;                                   /* one "pixel" of the UI: borders, notches, shadows */
+
+  --shadow-sm: var(--px) var(--px) 0 0 color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --shadow-md: calc(var(--px) * 2) calc(var(--px) * 2) 0 0 color-mix(in srgb, var(--deep) 45%, transparent);
+  --shadow-lg: 0 24px 60px rgb(26 13 7 / 0.3);
+
+  --z-base: 1; --z-sticky: 50; --z-toast: 80; --z-header: 100; --z-overlay: 500;
+  --z-transition: 900; --z-preloader: 1000;
+}
+
+/* ---------- MOTION TOKENS (CSS side; JS mirror lives in motion/config) ---------- */
+:root {
+  --dur-fast: 0.2s;
+  --dur-base: 0.45s;
+  --dur-slow: 0.9s;
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);   /* = gsap "expo.out"-ish */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
